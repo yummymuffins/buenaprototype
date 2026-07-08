@@ -30,8 +30,14 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files (keep .env.example tracked)
+.env
 .env*.local
+!.env.example
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
 
 # typescript
 *.tsbuildinfo

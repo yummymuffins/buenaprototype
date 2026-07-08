@@ -1,0 +1,182 @@
+[
+  {
+    "id": "chair_stand",
+    "name": "Chair Stand",
+    "description": "Sit tall in a sturdy chair, then stand up using your legs without pushing off with your hands. Slowly sit back down. Great for leg strength and getting up with ease.",
+    "targetArea": "lower_body",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "reps": "8-12 reps",
+    "contraindications": []
+  },
+  {
+    "id": "wall_pushup",
+    "name": "Wall Push-Up",
+    "description": "Stand arm's length from a wall, hands flat at shoulder height. Bend your elbows to lean in, then press back. Builds upper-body strength gently.",
+    "targetArea": "upper_body",
+    "difficulty": "easy",
+    "equipment": "none",
+    "reps": "8-12 reps",
+    "contraindications": ["shoulder_issues"]
+  },
+  {
+    "id": "heel_toe_raise",
+    "name": "Heel & Toe Raises",
+    "description": "Hold the back of a chair. Rise onto your toes, hold, then rock back onto your heels. Strengthens ankles and improves balance.",
+    "targetArea": "balance",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "reps": "10-15 reps",
+    "contraindications": []
+  },
+  {
+    "id": "seated_march",
+    "name": "Seated March",
+    "description": "Sit tall and lift one knee at a time as if marching, in a steady rhythm. Warms up the hips and gets the heart going.",
+    "targetArea": "lower_body",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "duration": "60 seconds",
+    "contraindications": []
+  },
+  {
+    "id": "standing_side_leg_raise",
+    "name": "Standing Side Leg Raise",
+    "description": "Hold a chair for support. Lift one leg out to the side, keeping it straight, then lower slowly. Builds hip strength and stability.",
+    "targetArea": "balance",
+    "difficulty": "moderate",
+    "equipment": "chair",
+    "reps": "10 reps each side",
+    "contraindications": ["balance_concerns"]
+  },
+  {
+    "id": "bicep_curl",
+    "name": "Dumbbell Bicep Curl",
+    "description": "Hold light dumbbells at your sides, palms forward. Curl up toward your shoulders, then lower slowly. Keep elbows tucked.",
+    "targetArea": "upper_body",
+    "difficulty": "moderate",
+    "equipment": "light_dumbbells",
+    "reps": "10-12 reps",
+    "contraindications": []
+  },
+  {
+    "id": "overhead_press",
+    "name": "Seated Overhead Press",
+    "description": "Sit tall with light dumbbells at shoulder height. Press them overhead until arms are nearly straight, then lower. Strengthens shoulders.",
+    "targetArea": "upper_body",
+    "difficulty": "moderate",
+    "equipment": "light_dumbbells",
+    "reps": "8-10 reps",
+    "contraindications": ["shoulder_issues"]
+  },
+  {
+    "id": "sit_to_stand_reach",
+    "name": "Sit-to-Stand with Reach",
+    "description": "Stand from a chair and reach both arms overhead, then sit and lower. Combines leg strength with gentle mobility.",
+    "targetArea": "full_body",
+    "difficulty": "moderate",
+    "equipment": "chair",
+    "reps": "8-10 reps",
+    "contraindications": ["bad_back"]
+  },
+  {
+    "id": "standing_calf_raise",
+    "name": "Standing Calf Raise",
+    "description": "Hold a chair, rise onto the balls of your feet, hold briefly, and lower with control. Strengthens calves for steadier walking.",
+    "targetArea": "lower_body",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "reps": "12-15 reps",
+    "contraindications": []
+  },
+  {
+    "id": "seated_knee_extension",
+    "name": "Seated Knee Extension",
+    "description": "Sit tall and straighten one knee until the leg is out in front, hold, then lower. Strengthens the muscles around the knee.",
+    "targetArea": "lower_body",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "reps": "10 reps each leg",
+    "contraindications": []
+  },
+  {
+    "id": "standing_hip_extension",
+    "name": "Standing Hip Extension",
+    "description": "Hold a chair and slowly move one leg straight back without leaning forward, then return. Builds glute strength and posture.",
+    "targetArea": "lower_body",
+    "difficulty": "moderate",
+    "equipment": "chair",
+    "reps": "10 reps each side",
+    "contraindications": ["bad_back"]
+  },
+  {
+    "id": "single_leg_stand",
+    "name": "Single-Leg Stand",
+    "description": "Hold a chair and lift one foot slightly off the floor, balancing on the other leg. Build up your hold time. A key fall-prevention drill.",
+    "targetArea": "balance",
+    "difficulty": "moderate",
+    "equipment": "chair",
+    "duration": "10-20 seconds each side",
+    "contraindications": ["balance_concerns"]
+  },
+  {
+    "id": "seated_row",
+    "name": "Bent-Over Dumbbell Row",
+    "description": "Sit and hinge slightly forward with light dumbbells hanging down. Pull elbows back, squeezing your shoulder blades, then lower.",
+    "targetArea": "upper_body",
+    "difficulty": "moderate",
+    "equipment": "light_dumbbells",
+    "reps": "10-12 reps",
+    "contraindications": ["bad_back"]
+  },
+  {
+    "id": "gentle_torso_twist",
+    "name": "Seated Torso Twist",
+    "description": "Sit tall, arms crossed over your chest. Slowly rotate your upper body to one side, then the other. Improves spine mobility.",
+    "targetArea": "mobility",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "reps": "8 reps each side",
+    "contraindications": ["bad_back"]
+  },
+  {
+    "id": "ankle_circles",
+    "name": "Ankle Circles",
+    "description": "Seated, lift one foot and slowly draw circles with your toes in both directions. Keeps ankles mobile for balance.",
+    "targetArea": "mobility",
+    "difficulty": "easy",
+    "equipment": "chair",
+    "duration": "30 seconds each foot",
+    "contraindications": []
+  },
+  {
+    "id": "standing_march",
+    "name": "Standing March",
+    "description": "Hold a chair and march in place, lifting knees comfortably high. Gentle cardio that also challenges balance.",
+    "targetArea": "full_body",
+    "difficulty": "moderate",
+    "equipment": "chair",
+    "duration": "60 seconds",
+    "contraindications": ["balance_concerns"]
+  },
+  {
+    "id": "shoulder_blade_squeeze",
+    "name": "Shoulder Blade Squeeze",
+    "description": "Sit or stand tall and gently squeeze your shoulder blades together, hold, and release. Counteracts rounded posture.",
+    "targetArea": "upper_body",
+    "difficulty": "easy",
+    "equipment": "none",
+    "reps": "10 reps",
+    "contraindications": []
+  },
+  {
+    "id": "mini_squat",
+    "name": "Supported Mini-Squat",
+    "description": "Hold a chair, feet hip-width apart. Bend your knees a few inches as if sitting back, then stand. Small range, big leg benefit.",
+    "targetArea": "lower_body",
+    "difficulty": "moderate",
+    "equipment": "chair",
+    "reps": "8-12 reps",
+    "contraindications": ["bad_knees"]
+  }
+]

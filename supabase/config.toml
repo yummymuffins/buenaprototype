@@ -1,0 +1,13 @@
+# Minimal Supabase config. Set `project_id` to your project ref after
+# `supabase link`. Full reference: https://supabase.com/docs/guides/cli/config
+project_id = "buena-coach"
+
+[functions.coach-reply]
+verify_jwt = true
+
+[functions.generate-plan]
+verify_jwt = true
+
+# Invoked by pg_cron with the service role key, not an end-user JWT.
+[functions.daily-outreach]
+verify_jwt = false
