@@ -17,3 +17,8 @@ export const config = {
 
 export const isSupabaseConfigured =
   config.supabaseUrl.length > 0 && config.supabaseAnonKey.length > 0;
+
+// Master switch for authentication. OFF for now — the app opens straight into
+// the coach on local/dummy data, and nothing reads or writes Supabase. Flip to
+// `true` (Supabase must be configured) when we're ready to require sign-in.
+export const AUTH_ENABLED = false;

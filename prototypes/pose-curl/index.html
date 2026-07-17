@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Movement Coach — Pose Prototype</title>
+<style>
+  :root { --bg:#0f1116; --card:#171a21; --line:#262b36; --accent:#3a86ff; --good:#28c76f; --bad:#ff5d5d; --muted:#8b93a3; --text:#eef1f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:16px; margin:0; font-weight:700; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { display:flex; gap:16px; padding:16px; flex-wrap:wrap; }
+  .stage { position:relative; width:640px; max-width:100%; aspect-ratio:4/3; background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  video, canvas.overlay { position:absolute; inset:0; width:100%; height:100%; transform:scaleX(-1); }
+  video { object-fit:cover; }
+  .panel { flex:1; min-width:260px; display:flex; flex-direction:column; gap:12px; }
+  .selectDrop { width:100%; padding:13px 14px; border-radius:12px; background:var(--card); color:var(--text); border:1px solid var(--line); font-size:16px; font-weight:700; appearance:none; cursor:pointer; }
+  .rep { font-size:72px; font-weight:800; line-height:1; }
+  .rep small { font-size:16px; font-weight:600; color:var(--muted); display:block; margin-top:4px; }
+  .subreps { font-size:15px; color:var(--accent); font-weight:700; margin-top:6px; min-height:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; }
+  .row + .row { border-top:1px solid var(--line); }
+  .k { color:var(--muted); font-size:14px; }
+  .v { font-weight:700; font-variant-numeric:tabular-nums; }
+  .pill { padding:4px 10px; border-radius:999px; font-size:13px; font-weight:700; }
+  .pill.good { background:rgba(40,199,111,.15); color:var(--good); }
+  .pill.bad { background:rgba(255,93,93,.15); color:var(--bad); }
+  .pill.idle { background:rgba(139,147,163,.15); color:var(--muted); }
+  button { appearance:none; border:0; background:var(--accent); color:#fff; font-weight:700; font-size:15px; padding:12px 18px; border-radius:12px; cursor:pointer; }
+  button.stop { background:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  .feedback { font-size:15px; min-height:22px; }
+  .status { font-size:13px; color:var(--muted); }
+  ul.log { list-style:none; margin:0; padding:0; max-height:180px; overflow:auto; font-size:13px; }
+  ul.log li { padding:6px 0; border-top:1px solid var(--line); color:var(--muted); }
+  .angleBar { height:10px; background:#0c0e13; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .angleBar > div { height:100%; background:var(--accent); width:0%; transition:width .05s linear; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Movement Coach</h1>
+  <span class="sub">form + rep tracking · MediaPipe pose</span>
+</header>
+
+<div class="wrap">
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay" class="overlay"></canvas>
+  </div>
+
+  <div class="panel">
+    <select id="exerciseSelect" class="selectDrop" aria-label="Exercise"></select>
+
+    <div class="card" style="text-align:center;">
+      <div class="rep"><span id="reps">0</span><small>reps · <span id="mode">—</span></small></div>
+      <div class="subreps" id="subreps"></div>
+      <div style="margin-top:12px;"><span id="phase" class="pill idle">get ready</span></div>
+    </div>
+
+    <div class="card">
+      <div class="feedback" id="feedback">Pick an exercise, press Start, and step into frame.</div>
+      <div style="margin-top:10px;" class="angleBar"><div id="angleFill"></div></div>
+      <div class="row"><span class="k"><span id="unitLabel">Joint</span> angle</span><span class="v"><span id="angle">—</span>°</span></div>
+      <div class="row"><span class="k">Form</span><span class="pill idle" id="formPill">—</span></div>
+      <div class="row"><span class="k">Camera view</span><span class="pill idle" id="viewPill">—</span></div>
+    </div>
+
+    <button id="camBtn">Start camera</button>
+    <div class="status" id="status">Model not loaded yet.</div>
+
+    <div class="card">
+      <div class="k" style="margin-bottom:6px;">Rep log</div>
+      <ul class="log" id="repLog"></ul>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { EXERCISES, POSE_CONNECTIONS, detectView } from "./analysis.js";
+
+const video = document.getElementById('video');
+const canvas = document.getElementById('overlay');
+const ctx = canvas.getContext('2d');
+const camBtn = document.getElementById('camBtn');
+const statusEl = document.getElementById('status');
+const el = {
+  reps: document.getElementById('reps'),
+  subreps: document.getElementById('subreps'),
+  mode: document.getElementById('mode'),
+  phase: document.getElementById('phase'),
+  feedback: document.getElementById('feedback'),
+  angle: document.getElementById('angle'),
+  unitLabel: document.getElementById('unitLabel'),
+  formPill: document.getElementById('formPill'),
+  viewPill: document.getElementById('viewPill'),
+  angleFill: document.getElementById('angleFill'),
+  repLog: document.getElementById('repLog'),
+  select: document.getElementById('exerciseSelect'),
+};
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+let poseLandmarker = null;
+let key = 'curl';
+let engine = EXERCISES[key].makeEngine();
+let running = false;
+let stream = null;
+
+// Exercise selector (dropdown)
+for (const k of Object.keys(EXERCISES)) {
+  const o = document.createElement('option');
+  o.value = k;
+  o.textContent = EXERCISES[k].name;
+  el.select.appendChild(o);
+}
+el.select.addEventListener('change', () => setExercise(el.select.value));
+function setExercise(k) {
+  key = k;
+  engine = EXERCISES[k].makeEngine();
+  el.select.value = k;
+  el.reps.textContent = '0';
+  el.subreps.textContent = '';
+  el.repLog.innerHTML = '';
+  el.mode.textContent = EXERCISES[k].name;
+  el.feedback.textContent = `Selected ${EXERCISES[k].name}.` + (running ? ' Go!' : ' Press Start.');
+}
+setExercise('curl');
+
+async function loadModel() {
+  statusEl.textContent = 'Loading pose model…';
+  const fileset = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  poseLandmarker = await PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: 'GPU' },
+    runningMode: 'VIDEO', numPoses: 1,
+  });
+  statusEl.textContent = 'Model ready. Press Start.';
+  camBtn.disabled = false;
+}
+
+camBtn.addEventListener('click', () => (running ? stopCamera() : startCamera()));
+
+async function startCamera() {
+  stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+  video.srcObject = stream;
+  await video.play();
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  running = true;
+  camBtn.textContent = 'Stop camera';
+  camBtn.classList.add('stop');
+  statusEl.textContent = 'Camera on.';
+  requestAnimationFrame(loop);
+}
+
+function stopCamera() {
+  running = false;
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.pause();
+  video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  camBtn.textContent = 'Start camera';
+  camBtn.classList.remove('stop');
+  statusEl.textContent = 'Camera off.';
+  el.phase.className = 'pill idle';
+  el.phase.textContent = 'camera off';
+}
+
+// Full-body skeleton in a neutral color (drawn first, beneath the form segments).
+function drawSkeleton(lms) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = css('--muted');
+  for (const [a, b] of POSE_CONNECTIONS) {
+    if ((lms[a]?.visibility ?? 0) < 0.5 || (lms[b]?.visibility ?? 0) < 0.5) continue;
+    ctx.beginPath();
+    ctx.moveTo(lms[a].x * canvas.width, lms[a].y * canvas.height);
+    ctx.lineTo(lms[b].x * canvas.width, lms[b].y * canvas.height);
+    ctx.stroke();
+  }
+  for (const lm of lms) {
+    if ((lm?.visibility ?? 0) < 0.5) continue;
+    ctx.beginPath();
+    ctx.arc(lm.x * canvas.width, lm.y * canvas.height, 3, 0, Math.PI * 2);
+    ctx.fillStyle = css('--muted');
+    ctx.fill();
+  }
+}
+
+function drawSegments(segments) {
+  ctx.lineWidth = 6;
+  for (const seg of segments) {
+    ctx.strokeStyle = seg.ok ? css('--good') : css('--bad'); // red until form is good
+    ctx.beginPath();
+    seg.points.forEach((p, i) => {
+      const x = p.x * canvas.width, y = p.y * canvas.height;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    for (const p of seg.points) {
+      ctx.beginPath();
+      ctx.arc(p.x * canvas.width, p.y * canvas.height, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+  }
+}
+
+let lastTs = -1;
+function loop() {
+  if (!running || !poseLandmarker) return;
+  const ts = performance.now();
+  if (ts !== lastTs) {
+    lastTs = ts;
+    const res = poseLandmarker.detectForVideo(video, ts);
+    const lms = res.landmarks?.[0];
+    const world = res.worldLandmarks?.[0];
+    if (lms) {
+      const viewInfo = detectView(world, lms);
+      const { segments, newReps } = engine.update(lms, world, viewInfo);
+      drawSkeleton(lms);       // neutral full body first…
+      drawSegments(segments);  // …then colored form segments on top
+      render(engine.view, newReps);
+      showView(viewInfo);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+function showView(info) {
+  const label = { front: 'Front', diagonal: 'Diagonal', side: 'Side' }[info.view] || '—';
+  const facing = info.facing ? ` (${info.facing})` : '';
+  el.viewPill.className = 'pill ' + (info.view === 'front' ? 'good' : 'idle');
+  el.viewPill.textContent = `${label}${facing} · ${info.angle}°`;
+}
+
+function render(v, newReps) {
+  el.reps.textContent = v.reps ?? 0;
+  el.subreps.textContent = v.subReps || '';
+  el.mode.textContent = v.mode || EXERCISES[key].name;
+  el.unitLabel.textContent = v.unit || 'Joint';
+  el.angle.textContent = v.angle == null ? '—' : v.angle;
+  if (v.angle != null && v.angleRange) {
+    const [lo, hi] = v.angleRange;
+    el.angleFill.style.width = Math.max(0, Math.min(100, ((v.angle - lo) / (hi - lo)) * 100)) + '%';
+  }
+  el.phase.className = 'pill ' + (v.phase && /curl|squat/.test(v.phase) ? 'good' : 'idle');
+  el.phase.textContent = v.phase || '—';
+  el.formPill.className = 'pill ' + (v.formOk ? 'good' : 'bad');
+  el.formPill.textContent = v.formOk ? 'good form' : v.formMsg;
+  el.feedback.textContent = v.cue || '';
+
+  for (const rep of newReps || []) {
+    const li = document.createElement('li');
+    const badge = rep.score >= 85 ? '✅' : rep.score >= 65 ? '🟡' : '🔴';
+    const who = rep.side ? ` (${rep.side})` : '';
+    li.textContent = `${badge} Rep ${rep.n}${who}: form ${rep.score}/100 · peak ${rep.peak}°${rep.romOk ? '' : ' · short range'}${rep.formOk ? '' : ' · form slipped'}`;
+    el.repLog.prepend(li);
+  }
+}
+
+camBtn.disabled = true;
+loadModel().catch((err) => { statusEl.textContent = 'Failed to load model: ' + err; console.error(err); });
+</script>
+</body>
+</html>

@@ -1,9 +1,26 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { ChatMessage } from './types';
 import { theme } from './theme';
+import VideoPlayer from './VideoPlayer';
 
 export default function MessageBubble({ message }: { message: ChatMessage }) {
   const isCoach = message.role === 'coach';
+
+  if (message.kind === 'video' && message.videoUri) {
+    return (
+      <View style={[styles.row, isCoach ? styles.rowLeft : styles.rowRight]}>
+        <View>
+          <VideoPlayer uri={message.videoUri} />
+          {message.body ? (
+            <Text style={[styles.caption, isCoach ? styles.coachText : styles.userText]}>
+              {message.body}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.row, isCoach ? styles.rowLeft : styles.rowRight]}>
       <View style={[styles.bubble, isCoach ? styles.coach : styles.user]}>
@@ -33,6 +50,7 @@ const styles = StyleSheet.create({
   },
   user: { backgroundColor: theme.userBubble, borderBottomRightRadius: 6 },
   text: { fontSize: theme.bodySize, lineHeight: theme.bodyLine },
+  caption: { fontSize: 13, color: theme.muted, marginTop: 6, maxWidth: 240 },
   coachText: { color: theme.coachText },
   userText: { color: theme.userText },
 });

@@ -82,6 +82,18 @@ export type PlanSession = {
   completed_at: string | null;
 };
 
+// Local-first session record (the on-device source of truth for what was
+// scheduled and done). A lighter shape than PlanSession — no plan_id/user_id —
+// that maps onto the plan_sessions columns when we move to Supabase.
+export type LocalSession = {
+  id: string;
+  date: string; // 'YYYY-MM-DD' (local to the user's timezone)
+  time: TimeOfDay;
+  status: SessionStatus;
+  exercises?: Exercise[];
+  completedAt?: string; // ISO timestamp
+};
+
 export type MessageRole = 'coach' | 'user';
 export type MessageKind = 'text' | 'options' | 'session';
 

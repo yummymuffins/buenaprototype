@@ -10,7 +10,33 @@ import {
   type IntakeStep,
 } from '../intake/intake-config';
 import { newDraft, saveProfile } from '../profile/store';
-import { chatMessage, type ChatMessage, type ChatOption } from '../../chat/types';
+import { completeSession } from '../sessions/store';
+import { getTimezone, nowInTz } from '../../lib/time';
+import {
+  chatMessage,
+  videoMessage,
+  type ChatMessage,
+  type ChatOption,
+} from '../../chat/types';
+
+// Anna's hype video (served from the project's public/ folder on web).
+const HYPE_VIDEO = '/Video%202.mp4';
+
+// Demo startup: it's Thursday evening and Anna proactively hypes the user with
+// a video before easing into intake.
+function openingMessages(): ChatMessage[] {
+  return [
+    chatMessage(
+      'coach',
+      "Happy Thursday evening! 🌆 One day from the weekend — let's finish the week strong. I made you something 👇"
+    ),
+    videoMessage('coach', HYPE_VIDEO, 'Your Thursday hype 💪'),
+    chatMessage(
+      'coach',
+      "Okay, THAT'S the energy. 🔥 Before we dive in — what should I call you?"
+    ),
+  ];
+}
 
 // Orchestrates the whole coach conversation: intake → save profile → plan →
 // first session. For local dev/preview this runs on-device (plan from the
@@ -61,9 +87,7 @@ function optionsFor(step: IntakeStep, draft: string[]): ChatOption[] {
 }
 
 export function useCoachFlow() {
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    chatMessage('coach', INTAKE_STEPS[0].prompt),
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(openingMessages);
   const [stage, setStage] = useState<Stage>({ name: 'intake', index: 0, draft: [] });
   const [answers, setAnswers] = useState<Partial<Answers>>({});
   const [sessions, setSessions] = useState<Exercise[][]>([]);
@@ -244,6 +268,10 @@ export function useCoachFlow() {
       if (nextE < session.length) {
         setTimeout(() => presentExercise(stage.sIdx, nextE), 250);
       } else {
+        // Record the completion in the session log (the source of truth that
+        // drives accountability + notifications).
+        const today = nowInTz(getTimezone()).dateISO;
+        void completeSession(today, session);
         setTimeout(() => {
           pushCoach(
             `Beautiful work — that's your whole session done! 🎉 I'm proud of you. ` +

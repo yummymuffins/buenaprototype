@@ -3,29 +3,21 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import ChatList from '../../src/chat/ChatList';
 import Composer from '../../src/chat/Composer';
-import WeekdayPicker from '../../src/chat/WeekdayPicker';
 import { theme } from '../../src/chat/theme';
-import { useCoachFlow } from '../../src/features/coach/useCoachFlow';
+import { useAnnaChat } from '../../src/features/coach/useAnnaChat';
 
 export default function ChatScreen() {
-  const {
-    messages,
-    inputMode,
-    textPlaceholder,
-    onSelectOption,
-    onSubmitText,
-    onSubmitDays,
-  } = useCoachFlow();
+  const { messages, typing, onSubmitText } = useAnnaChat();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>🙂</Text>
+          <Text style={styles.avatarText}>A</Text>
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.name}>Your Coach</Text>
-          <Text style={styles.status}>here to help</Text>
+          <Text style={styles.name}>Anna</Text>
+          <Text style={styles.status}>{typing ? 'typing…' : 'your coach · online'}</Text>
         </View>
         <Pressable
           style={styles.profileBtn}
@@ -41,15 +33,8 @@ export default function ChatScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ChatList
-          messages={messages}
-          active={inputMode === 'options'}
-          onSelect={onSelectOption}
-        />
-        {inputMode === 'text' && (
-          <Composer placeholder={textPlaceholder} onSubmit={onSubmitText} />
-        )}
-        {inputMode === 'days' && <WeekdayPicker onSubmit={onSubmitDays} />}
+        <ChatList messages={messages} active={false} onSelect={() => {}} />
+        <Composer placeholder="Message Anna…" onSubmit={onSubmitText} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -76,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontSize: 24 },
+  avatarText: { fontSize: 20, fontWeight: '800', color: theme.accent },
   headerText: { flex: 1 },
   name: { fontSize: 17, fontWeight: '700', color: theme.coachText },
   status: { fontSize: 13, color: theme.muted },

@@ -37,6 +37,7 @@ const config: ExpoConfig = {
       },
     ],
     '@sentry/react-native',
+    'expo-video',
   ],
   experiments: {
     typedRoutes: true,
